@@ -1,0 +1,5 @@
+,check,affected,action
+1,TotalCharges blank/space strings,11,Converted to NaN
+2,Rows with NaN after coercion,11,Dropped
+3,Whitespace in string columns,17,Stripped
+4,Duplicate rows,0,None found

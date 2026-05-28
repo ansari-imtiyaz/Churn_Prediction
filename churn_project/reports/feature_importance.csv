@@ -1,0 +1,16 @@
+Feature,Importance
+tenure,0.17930403748702015
+TotalCharges,0.13878612094338905
+Contract_Two year,0.112451068296479
+MonthlyCharges,0.09543244079188193
+InternetService_Fiber optic,0.0702155335338146
+PaymentMethod_Electronic check,0.0536859801086102
+Contract_One year,0.04500754939203885
+OnlineSecurity_Yes,0.036445394627624285
+TechSupport_Yes,0.023251307129347552
+TechSupport_No internet service,0.0180033799834887
+DeviceProtection_No internet service,0.01800285346371287
+StreamingMovies_No internet service,0.017479390439655226
+OnlineSecurity_No internet service,0.017143116899235866
+PaperlessBilling_Yes,0.016370953163045526
+OnlineBackup_Yes,0.014980574410380783

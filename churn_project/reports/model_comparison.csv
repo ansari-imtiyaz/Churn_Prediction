@@ -1,0 +1,6 @@
+Model,Accuracy,ROC-AUC,F1-Score
+Logistic Regression,0.7264,0.835,0.6075
+Random Forest,0.7868,0.8181,0.5588
+RF Balanced,0.7647,0.8361,0.631
+Gradient Boosting,0.7889,0.8345,0.5787
+RF Tuned (Final),0.7591,0.8364,0.6246
