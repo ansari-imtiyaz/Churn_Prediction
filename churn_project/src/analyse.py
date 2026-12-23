@@ -105,8 +105,8 @@ def fig_boxplots(df):
         data_no  = df.loc[df["Churn"] == "No",  col]
         data_yes = df.loc[df["Churn"] == "Yes", col]
         bp = ax.boxplot([data_no, data_yes], patch_artist=True,
-                        labels=["Retained", "Churned"],
                         medianprops={"color": "white", "linewidth": 2.5})
+        ax.set_xticks([1, 2], ["Retained", "Churned"])
         bp["boxes"][0].set_facecolor(BLUE)
         bp["boxes"][1].set_facecolor(RED)
         bp["boxes"][0].set_alpha(0.8)

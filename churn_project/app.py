@@ -1,5 +1,5 @@
 """
-app.py — Customer Churn Prediction Dashboard
+app.py - Customer Churn Prediction Dashboard
 ---------------------------------------------
 Streamlit app with:
   - Customer-level churn prediction
@@ -19,29 +19,119 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import os
 
-# ── Page config ───────────────────────────────────────────────────────────────
+# Page config
 st.set_page_config(
     page_title="Churn Prediction Dashboard",
-    page_icon="📊",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Custom CSS ────────────────────────────────────────────────────────────────
+# Custom CSS
 st.markdown("""
 <style>
+html, body, .stApp, [data-testid="stAppViewContainer"],
+[data-testid="stMain"], [data-testid="stHeader"] {
+    background: #FFF8F4 !important;
+    color: #555477 !important;
+}
+[data-testid="stAppViewContainer"] * {
+    color: #555477 !important;
+}
+[data-testid="stSidebar"], section[data-testid="stSidebar"] > div {
+    background: #F1E7E2 !important;
+}
+[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"],
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"],
+label, p, span, h1, h2, h3, h4, [data-testid="stCaptionContainer"] {
+    color: #555477 !important;
+}
+[data-baseweb="select"], [data-baseweb="select"] > div,
+[data-baseweb="select"] [role="combobox"],
+[data-baseweb="input"] > div,
+[data-baseweb="textarea"] > div {
+    background: #FFFDFE !important;
+    border-color: #D8D2E8 !important;
+    color: #555477 !important;
+}
+[data-baseweb="popover"], [data-baseweb="menu"],
+[data-baseweb="popover"] ul, [data-baseweb="menu"] ul,
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="menu"] [role="listbox"] {
+    background: #F4F1FB !important;
+    border-color: #D8D2E8 !important;
+}
+[data-baseweb="popover"] li, [data-baseweb="menu"] li,
+[data-baseweb="menu-item"], [role="listbox"] [role="option"],
+[role="listbox"], [role="option"] {
+    background: #F4F1FB !important;
+    color: #555477 !important;
+}
+[data-baseweb="menu-item"]:hover, [role="option"]:hover,
+[role="option"][aria-selected="true"], [role="option"][aria-focused="true"] {
+    background: #E3DEF8 !important;
+    color: #514D83 !important;
+}
+button[kind="primary"], button[kind="secondary"] {
+    background: #DED9FA !important;
+    border: 1px solid #AAA1E2 !important;
+    color: #514D83 !important;
+    font-weight: 700 !important;
+}
+button[kind="primary"]:hover, button[kind="secondary"]:hover {
+    background: #CEC7F4 !important;
+    border-color: #9389D3 !important;
+    color: #494575 !important;
+}
+button[kind="primary"]:focus, button[kind="secondary"]:focus {
+    box-shadow: 0 0 0 3px #C9C1F0 !important;
+}
+[data-testid="stAlert"] {
+    background: #F4EFFB !important;
+    border-color: #D8CEEF !important;
+}
+[data-testid="stMetric"], [data-testid="stDataFrame"] {
+    background: #FFFDFC !important;
+    border-color: #E8DFF0 !important;
+}
+[data-testid="stProgress"] > div > div {
+    background: #B7AEEB !important;
+}
 .metric-card {
-    background: #EBF2FA; border-left: 5px solid #2E75B6;
+    background: #F4EFFB; border-left: 5px solid #B7AEEB;
     padding: 1rem; border-radius: 6px; margin-bottom: 1rem;
 }
-.risk-high   { color: #C00000; font-weight: 700; font-size: 1.3rem; }
-.risk-medium { color: #ED7D31; font-weight: 700; font-size: 1.3rem; }
-.risk-low    { color: #70AD47; font-weight: 700; font-size: 1.3rem; }
-h1 { color: #1B3A6B !important; }
+p.risk-high   { color: #A96875 !important; font-weight: 700; font-size: 1.3rem; }
+p.risk-medium { color: #A47C4F !important; font-weight: 700; font-size: 1.3rem; }
+p.risk-low    { color: #548776 !important; font-weight: 700; font-size: 1.3rem; }
+.status-message {
+    background: #F2F0FB; border-radius: 6px; padding: 0.75rem 1rem;
+    color: #555477 !important;
+}
+h1 { color: #555477 !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# ── Load model ────────────────────────────────────────────────────────────────
+# Keep embedded Matplotlib charts within the dashboard's light palette.
+plt.rcParams.update({
+    "text.color": "#555477",
+    "axes.labelcolor": "#555477",
+    "axes.titlecolor": "#555477",
+    "axes.edgecolor": "#D8D2E8",
+    "xtick.color": "#777693",
+    "ytick.color": "#777693",
+    "grid.color": "#E7E1F0",
+    "legend.labelcolor": "#555477",
+    "legend.facecolor": "#FFFEFF",
+    "figure.facecolor": "#FFF8F4",
+    "axes.facecolor": "#FFFEFF",
+    "savefig.facecolor": "#FFF8F4",
+    "axes.prop_cycle": plt.cycler(color=[
+        "#A9C6F2", "#EAAEBB", "#A9D8C1", "#F1D69B", "#C2B8ED"
+    ]),
+})
+
+# Load model
 @st.cache_resource
 def load_model():
     model    = joblib.load("models/churn_model.pkl")
@@ -60,26 +150,24 @@ except FileNotFoundError:
 
 df_main = load_data()
 
-# ── Sidebar ───────────────────────────────────────────────────────────────────
-st.sidebar.title("📊 Churn Dashboard")
+# Sidebar
+st.sidebar.title("Churn Dashboard")
 st.sidebar.markdown("---")
 tab_choice = st.sidebar.radio(
     "Navigate to:",
-    ["🔮 Predict Customer", "📈 Segment Analysis", "💰 Business Impact", "🔍 Model Insights"],
+    ["Predict Customer", "Segment Analysis", "Business Impact", "Model Insights"],
     index=0,
 )
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Model:** Random Forest (Tuned)")
 if model_loaded:
-    st.sidebar.success("Model loaded ✓")
+    st.sidebar.markdown("Model status: Loaded")
 else:
-    st.sidebar.error("Model not found — run pipeline first")
+    st.sidebar.markdown("Model status: Not found. Run the pipeline first.")
 
-# ─────────────────────────────────────────────────────────────────────────────
 # TAB 1: PREDICT CUSTOMER
-# ─────────────────────────────────────────────────────────────────────────────
-if tab_choice == "🔮 Predict Customer":
-    st.title("📊 Customer Churn Prediction")
+if tab_choice == "Predict Customer":
+    st.title("Customer Churn Prediction")
     st.caption("Assess individual customer churn risk based on their profile.")
 
     col1, col2 = st.columns([1, 2])
@@ -107,11 +195,11 @@ if tab_choice == "🔮 Predict Customer":
         paperless      = st.checkbox("Paperless Billing", value=True)
         phone          = st.checkbox("Phone Service",     value=True)
 
-        predict_btn = st.button("🔮 Predict Churn Risk", use_container_width=True, type="primary")
+        predict_btn = st.button("Predict Churn Risk", use_container_width=True, type="primary")
 
     with col2:
         if not model_loaded:
-            st.warning("⚠️ Model not loaded. Run `python run_pipeline.py` first.")
+            st.markdown("Model not loaded. Run `python run_pipeline.py` first.")
         elif predict_btn:
             # Build input
             input_data = pd.DataFrame([{
@@ -144,23 +232,24 @@ if tab_choice == "🔮 Predict Customer":
 
             # Risk level
             if probability < 0.30:
-                risk_label = "🟢 LOW RISK"
+                risk_label = "LOW RISK"
                 risk_class = "risk-low"
-                action     = "✅ Customer likely to stay. No immediate action required."
-                msg_fn     = st.success
+                action     = "Customer likely to stay. No immediate action required."
             elif probability < 0.60:
-                risk_label = "🟡 MEDIUM RISK"
+                risk_label = "MEDIUM RISK"
                 risk_class = "risk-medium"
-                action     = "📧 Send engagement offer. Monitor usage patterns."
-                msg_fn     = st.warning
+                action     = "Send an engagement offer. Monitor usage patterns."
             else:
-                risk_label = "🔴 HIGH RISK"
+                risk_label = "HIGH RISK"
                 risk_class = "risk-high"
-                action     = "📞 Priority retention call. Offer contract upgrade or discount."
-                msg_fn     = st.error
+                action     = "Make a priority retention call. Offer a contract upgrade or discount."
 
             st.subheader("Prediction Result")
             st.markdown(f"<p class='{risk_class}'>{risk_label}</p>", unsafe_allow_html=True)
+            st.markdown(
+                f"<p class='status-message'>{action}</p>",
+                unsafe_allow_html=True,
+            )
 
             c1, c2, c3 = st.columns(3)
             c1.metric("Churn Probability", f"{probability:.1%}")
@@ -168,16 +257,15 @@ if tab_choice == "🔮 Predict Customer":
             c3.metric("Monthly Revenue", f"${monthly_charges:.0f}")
 
             st.progress(float(probability))
-            msg_fn(action)
 
             # Feature importance chart
-            st.markdown("### 🔍 Top Churn Drivers")
+            st.markdown("### Top Churn Drivers")
             importances = model.feature_importances_
             feat_df = pd.DataFrame({"Feature": features, "Importance": importances})
             feat_df = feat_df.sort_values("Importance", ascending=False).head(12)
 
             fig, ax = plt.subplots(figsize=(8, 5))
-            colors = ["#C00000" if i < 4 else "#2E75B6" if i < 8 else "#4BACC6"
+            colors = ["#EAAEBB" if i < 4 else "#A9C6F2" if i < 8 else "#A9D8C1"
                       for i in range(len(feat_df))]
             ax.barh(feat_df["Feature"][::-1], feat_df["Importance"][::-1],
                     color=colors[::-1], alpha=0.88)
@@ -189,14 +277,12 @@ if tab_choice == "🔮 Predict Customer":
             st.pyplot(fig)
             plt.close()
         else:
-            st.info("👈 Fill in the customer profile and click **Predict Churn Risk**.")
+            st.info("Fill in the customer profile and click **Predict Churn Risk**.")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # TAB 2: SEGMENT ANALYSIS
-# ─────────────────────────────────────────────────────────────────────────────
-elif tab_choice == "📈 Segment Analysis":
-    st.title("📈 Churn Segment Analysis")
+elif tab_choice == "Segment Analysis":
+    st.title("Churn Segment Analysis")
     st.caption("Explore churn patterns across customer segments.")
 
     df = df_main.copy()
@@ -215,10 +301,10 @@ elif tab_choice == "📈 Segment Analysis":
     ct = df.groupby("Contract")["ChurnBinary"].mean().reset_index()
     ct.columns = ["Contract", "Churn Rate"]
     fig, ax = plt.subplots(figsize=(8, 3))
-    colors = ["#C00000" if v > 0.3 else "#ED7D31" if v > 0.1 else "#70AD47" for v in ct["Churn Rate"]]
+    colors = ["#EAAEBB" if v > 0.3 else "#F1D69B" if v > 0.1 else "#A9D8C1" for v in ct["Churn Rate"]]
     ax.barh(ct["Contract"], ct["Churn Rate"] * 100, color=colors, alpha=0.88)
     ax.set_xlabel("Churn Rate (%)")
-    ax.axvline(df["ChurnBinary"].mean() * 100, color="black", linestyle="--",
+    ax.axvline(df["ChurnBinary"].mean() * 100, color="#B7AEEB", linestyle="--",
                linewidth=1, label="Average")
     ax.legend()
     for i, row in ct.iterrows():
@@ -233,7 +319,7 @@ elif tab_choice == "📈 Segment Analysis":
         ct2 = df.groupby("InternetService")["ChurnBinary"].mean().reset_index()
         fig, ax = plt.subplots(figsize=(6, 3))
         ax.bar(ct2["InternetService"], ct2["ChurnBinary"] * 100,
-               color=["#2E75B6","#C00000","#70AD47"], alpha=0.88)
+               color=["#A9C6F2", "#EAAEBB", "#A9D8C1"], alpha=0.88)
         ax.set_ylabel("Churn Rate (%)")
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
         plt.tight_layout(); st.pyplot(fig); plt.close()
@@ -241,21 +327,19 @@ elif tab_choice == "📈 Segment Analysis":
     with col2:
         st.subheader("Tenure Segments")
         df["TenureSeg"] = pd.cut(df["tenure"], bins=[0,12,24,48,72],
-                                  labels=["0–12", "13–24", "25–48", "49–72"])
+                                  labels=["0-12", "13-24", "25-48", "49-72"])
         ct3 = df.groupby("TenureSeg", observed=True)["ChurnBinary"].mean().reset_index()
         fig, ax = plt.subplots(figsize=(6, 3))
-        cols = ["#C00000","#ED7D31","#2E75B6","#70AD47"]
+        cols = ["#EAAEBB", "#F1D69B", "#A9C6F2", "#A9D8C1"]
         ax.bar(ct3["TenureSeg"].astype(str), ct3["ChurnBinary"] * 100, color=cols, alpha=0.88)
         ax.set_ylabel("Churn Rate (%)"); ax.set_xlabel("Tenure (months)")
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
         plt.tight_layout(); st.pyplot(fig); plt.close()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # TAB 3: BUSINESS IMPACT
-# ─────────────────────────────────────────────────────────────────────────────
-elif tab_choice == "💰 Business Impact":
-    st.title("💰 Business Impact Analysis")
+elif tab_choice == "Business Impact":
+    st.title("Business Impact Analysis")
     st.caption("Revenue at risk and retention ROI calculator.")
 
     df = df_main.copy()
@@ -273,7 +357,7 @@ elif tab_choice == "💰 Business Impact":
     c4.metric("Avg Churned Charge",   f"${avg_charge:.2f}/mo")
 
     st.markdown("---")
-    st.subheader("💡 Retention ROI Calculator")
+    st.subheader("Retention ROI Calculator")
     col1, col2 = st.columns(2)
     with col1:
         retention_rate = st.slider("If we retain X% of at-risk customers:", 5, 80, 30)
@@ -288,9 +372,9 @@ elif tab_choice == "💰 Business Impact":
         st.metric("Annual Revenue Saved", f"${revenue_saved:,.0f}")
         st.metric("Retention Cost",       f"${retention_cost:,.0f}")
         if net_roi > 0:
-            st.metric("Net ROI", f"${net_roi:,.0f}", delta="Positive ✓")
+            st.metric("Net ROI", f"${net_roi:,.0f}", delta="Positive")
         else:
-            st.metric("Net ROI", f"${net_roi:,.0f}", delta="Negative ✗")
+            st.metric("Net ROI", f"${net_roi:,.0f}", delta="Negative")
 
     # Revenue by contract
     st.markdown("---")
@@ -305,11 +389,9 @@ elif tab_choice == "💰 Business Impact":
     }), use_container_width=True)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # TAB 4: MODEL INSIGHTS
-# ─────────────────────────────────────────────────────────────────────────────
-elif tab_choice == "🔍 Model Insights":
-    st.title("🔍 Model Insights")
+elif tab_choice == "Model Insights":
+    st.title("Model Insights")
     st.caption("Model performance, feature importance, and comparison.")
 
     # Load model comparison
@@ -317,7 +399,7 @@ elif tab_choice == "🔍 Model Insights":
         comp_df = pd.read_csv("reports/model_comparison.csv")
         st.subheader("Model Comparison")
         st.dataframe(comp_df.style.highlight_max(
-            subset=["Accuracy","ROC-AUC","F1-Score"], color="#d4edda"
+            subset=["Accuracy","ROC-AUC","F1-Score"], color="#DDF1E7"
         ), use_container_width=True)
     except FileNotFoundError:
         st.info("Run the pipeline first to see model comparison results.")
@@ -331,7 +413,7 @@ elif tab_choice == "🔍 Model Insights":
     ]:
         if os.path.exists(fname):
             col.subheader(title)
-            col.image(fname, use_column_width=True)
+            col.image(fname, width="stretch")
 
     if os.path.exists("reports/best_hyperparams.csv"):
         st.subheader("Best Hyperparameters (GridSearchCV)")
